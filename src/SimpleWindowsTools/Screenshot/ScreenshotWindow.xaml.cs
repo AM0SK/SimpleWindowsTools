@@ -826,7 +826,8 @@ internal partial class ScreenshotWindow : Window
         var arrow = new LineAnnotation(true, new Point(380, 480), _color, 4) { B = new Point(620, 300) };
         var rect = new RectAnnotation(new Point(660, 220), Palette[3], 3) { B = new Point(980, 360) };
         var line = new LineAnnotation(false, new Point(360, 540), Palette[1], 3) { B = new Point(900, 540) };
-        var blur = new BlurAnnotation(new Point(320, 180), _shot.Image, _scale, 12) { B = new Point(600, 280) };
+        // Over a line of text, so the blur is plainly visible in the README picture
+        var blur = new BlurAnnotation(new Point(304, 372), _shot.Image, _scale, 16) { B = new Point(1040, 438) };
         blur.Update();
         _elements.Add(blur);
         Layer.Children.Insert(0, blur.Visual);
@@ -834,7 +835,7 @@ internal partial class ScreenshotWindow : Window
         for (int i = 1; i <= 60; i++)
             pencil.AddPoint(new Point(1000 + i * 2.2 + Math.Sin(i * 0.9) * 1.5, 420 + Math.Sin(i / 6.0) * 40 + Math.Cos(i * 1.3) * 1.5));
         pencil.Finish(new Point(1132, 420 + Math.Sin(10) * 40));
-        var text = new TextAnnotation(new Rect(680, 400, 300, 40), Colors.White, 20);
+        var text = new TextAnnotation(new Rect(690, 466, 300, 40), Colors.White, 20);
         text.Box.Text = Loc.T("Sh.Caption");
         text.EndEdit();
         foreach (var a in new Annotation[] { arrow, rect, line, pencil, text })
