@@ -9,9 +9,6 @@
     <Grid Margin="16">
         <Border x:Name="Pill" SizeChanged="Pill_SizeChanged" Opacity="0"
                 Background="{DynamicResource OverlayBg}" BorderBrush="{DynamicResource Border}" BorderThickness="1">
-            <Border.Effect>
-                <DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.45" Color="Black" />
-            </Border.Effect>
             <Border.RenderTransform>
                 <ScaleTransform x:Name="PillScale" ScaleX="1" ScaleY="1" />
             </Border.RenderTransform>

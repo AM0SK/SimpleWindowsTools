@@ -13,6 +13,11 @@ public static class Changelog
 
     public static readonly Release[] Releases =
     {
+        new("0.9.4", new DateOnly(2026, 12, 3), new[]
+        {
+            new[] { "Плашка розкладки тепер без тіні",
+                    "The layout pill no longer has a shadow" },
+        }),
         new("0.9.3", new DateOnly(2026, 12, 3), new[]
         {
             new[] { "Опис плашки розкладки більше не перелічує конкретні мови",
