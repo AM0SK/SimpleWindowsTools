@@ -33,7 +33,6 @@ so you never type a sentence in the wrong one. Any installed language works; rar
 | **Launch apps** | Your own shortcut for any program, shortcut, file or folder (e.g. Calculator on `Ctrl+Alt+C`). Add as many as you like; **Built-in apps** adds Calculator, Notepad, File Explorer, Task Manager and others in one click. They open with normal user rights, like a double-click. | your choice |
 | **Characters** | Your own shortcut for any character, typed in any layout. The em dash “—” is there by default; **Popular characters** adds dashes, quotes, arrows, math signs, currencies and others in one click, anything else can be pasted or typed as a `U+XXXX` code. | `Alt` + `-` for “—”, the rest your choice |
 | **Screenshot** | Select an area of the screen, mark it up, then copy or save. | `PrintScreen` |
-| **Quit** | Closes the app. | `Ctrl+Alt+F12` |
 
 Every hotkey can be changed: click it in the settings window and press a new combination (↺ resets it).
 The app won't let two features, apps or characters share a combination, and warns if another program already holds it.

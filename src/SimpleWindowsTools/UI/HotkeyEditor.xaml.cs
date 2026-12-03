@@ -69,7 +69,6 @@ public partial class HotkeyEditor : UserControl
 
         ChipText.Text = current?.Display ?? Loc.T("HK.NotSet");
         ChipText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, current is null ? "InkMuted" : "Ink");
-        EditIcon.Visibility = Visibility.Visible;
 
         ResetButton.Visibility = def is null ? Visibility.Collapsed : Visibility.Visible;
         if (def is { } d)
@@ -96,7 +95,6 @@ public partial class HotkeyEditor : UserControl
         _app.BeginHotkeyCapture();
         Chip.Tag = "recording";
         Message.Visibility = Visibility.Collapsed;
-        EditIcon.Visibility = Visibility.Collapsed;
         ShowPrompt(ModifierKeys.None);
         Chip.Focus();
     }

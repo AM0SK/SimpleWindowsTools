@@ -122,15 +122,14 @@ internal static class SelfTest
 
         File.Delete(file);
         var fresh = SettingsStore.Load();
-        Check("defaults when no file", fresh.ExitHotkey == "Ctrl+Alt+F12" && fresh.ToggleSkipHotkey == "Ctrl+Alt+F9" && fresh.ScreenshotHotkey == "PrintScreen");
+        Check("defaults when no file", fresh.ToggleSkipHotkey == "Ctrl+Alt+F9" && fresh.ScreenshotHotkey == "PrintScreen");
 
+        // An old file still carries the removed exit hotkey: ignored, the rest loads.
         File.WriteAllText(file, """{ "ExitHotkey": "Ctrl+Alt+F9", "OverlayFontSize": 22 }""");
         var old = SettingsStore.Load();
-        Check("v1 exit F9 migrates to F12", old.ExitHotkey == "Ctrl+Alt+F12", old.ExitHotkey);
-        Check("other values kept", old.OverlayFontSize == 22);
-
-        File.WriteAllText(file, """{ "Version": 2, "ExitHotkey": "Ctrl+Alt+F9" }""");
-        Check("v2 keeps a chosen F9 exit", SettingsStore.Load().ExitHotkey == "Ctrl+Alt+F9");
+        Check("old exit hotkey field ignored, other values kept", old.OverlayFontSize == 22);
+        SettingsStore.Save(old);
+        Check("exit hotkey not saved again", !File.ReadAllText(file).Contains("ExitHotkey"));
 
         File.WriteAllText(file, "{ not json");
         var broken = SettingsStore.Load();

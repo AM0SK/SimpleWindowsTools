@@ -68,15 +68,17 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" MinWidth="{StaticResource ControlColumn}" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
                                         <TextBlock Text="{DynamicResource S.Overlay.Title}" Style="{StaticResource CardTitle}" />
-                                        <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,10" Text="{DynamicResource S.Overlay.Text}" />
-                                        <ui:HotkeyEditor x:Name="OverlayHotkey" />
+                                        <TextBlock Style="{StaticResource Description}" Margin="0,4,0,0" Text="{DynamicResource S.Overlay.Text}" />
                                     </StackPanel>
-                                    <CheckBox x:Name="OverlaySwitch" Grid.Column="1" Style="{StaticResource Switch}" VerticalAlignment="Top" Margin="16,2,0,0"
-                                              Click="OverlaySwitch_Click" />
+                                    <!-- Right column: switch, and the hotkey under it (every card keeps its controls on the right) -->
+                                    <StackPanel Grid.Column="1" Margin="16,2,0,0">
+                                        <CheckBox x:Name="OverlaySwitch" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="OverlaySwitch_Click" />
+                                        <ui:HotkeyEditor x:Name="OverlayHotkey" HorizontalAlignment="Right" Margin="0,12,0,0" />
+                                    </StackPanel>
                                 </Grid>
 
                                 <StackPanel x:Name="OverlayOptions">
@@ -117,17 +119,19 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" MinWidth="{StaticResource ControlColumn}" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
                                         <TextBlock Text="{DynamicResource S.Skip.Title}" Style="{StaticResource CardTitle}" FontSize="14" />
-                                        <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" Text="{DynamicResource S.Skip.Text}" />
+                                        <TextBlock Style="{StaticResource Description}" Margin="0,4,0,0" Text="{DynamicResource S.Skip.Text}" />
                                     </StackPanel>
-                                    <CheckBox x:Name="SkipSwitch" Grid.Column="1" Style="{StaticResource Switch}" VerticalAlignment="Top" Margin="16,2,0,0"
-                                              Click="SkipSwitch_Click" />
+                                    <!-- Right column: switch, and the hotkey under it (every card keeps its controls on the right) -->
+                                    <StackPanel Grid.Column="1" Margin="16,2,0,0">
+                                        <CheckBox x:Name="SkipSwitch" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="SkipSwitch_Click" />
+                                        <ui:HotkeyEditor x:Name="SkipHotkey" HorizontalAlignment="Right" Margin="0,12,0,0" />
+                                    </StackPanel>
                                 </Grid>
                                 <WrapPanel x:Name="SkipLanguages" Margin="0,12,0,0" />
-                                <ui:HotkeyEditor x:Name="SkipHotkey" Margin="0,12,0,0" />
                             </StackPanel>
                         </Border>
 
@@ -136,15 +140,17 @@
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" MinWidth="{StaticResource ControlColumn}" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
                                     <TextBlock Text="{DynamicResource S.Win.Title}" Style="{StaticResource CardTitle}" />
-                                    <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,10" Text="{DynamicResource S.Win.Text}" />
-                                    <ui:HotkeyEditor x:Name="WinHotkey" />
+                                    <TextBlock Style="{StaticResource Description}" Margin="0,4,0,0" Text="{DynamicResource S.Win.Text}" />
                                 </StackPanel>
-                                <CheckBox x:Name="WinSwitch" Grid.Column="1" Style="{StaticResource Switch}" VerticalAlignment="Top" Margin="16,2,0,0"
-                                          Click="WinSwitch_Click" />
+                                <!-- Right column: switch, and the hotkey under it (every card keeps its controls on the right) -->
+                                <StackPanel Grid.Column="1" Margin="16,2,0,0">
+                                    <CheckBox x:Name="WinSwitch" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="WinSwitch_Click" />
+                                    <ui:HotkeyEditor x:Name="WinHotkey" HorizontalAlignment="Right" Margin="0,12,0,0" />
+                                </StackPanel>
                             </Grid>
                         </Border>
 
@@ -153,15 +159,17 @@
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" MinWidth="{StaticResource ControlColumn}" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
                                     <TextBlock Text="{DynamicResource S.Taskbar.Title}" Style="{StaticResource CardTitle}" />
-                                    <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,10" Text="{DynamicResource S.Taskbar.Text}" />
-                                    <ui:HotkeyEditor x:Name="TaskbarHotkey" />
+                                    <TextBlock Style="{StaticResource Description}" Margin="0,4,0,0" Text="{DynamicResource S.Taskbar.Text}" />
                                 </StackPanel>
-                                <CheckBox x:Name="TaskbarSwitch" Grid.Column="1" Style="{StaticResource Switch}" VerticalAlignment="Top" Margin="16,2,0,0"
-                                          Click="TaskbarSwitch_Click" />
+                                <!-- Right column: switch, and the hotkey under it (every card keeps its controls on the right) -->
+                                <StackPanel Grid.Column="1" Margin="16,2,0,0">
+                                    <CheckBox x:Name="TaskbarSwitch" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="TaskbarSwitch_Click" />
+                                    <ui:HotkeyEditor x:Name="TaskbarHotkey" HorizontalAlignment="Right" Margin="0,12,0,0" />
+                                </StackPanel>
                             </Grid>
                         </Border>
 
@@ -169,7 +177,7 @@
                         <Border Style="{StaticResource Card}">
                             <StackPanel>
                                 <TextBlock Text="{DynamicResource S.Launch.Title}" Style="{StaticResource CardTitle}" />
-                                <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" Text="{DynamicResource S.Launch.Text}" />
+                                <TextBlock Style="{StaticResource Description}" Margin="{StaticResource DescriptionMargin}" Text="{DynamicResource S.Launch.Text}" />
                                 <StackPanel x:Name="LaunchRows" Margin="0,6,0,0" />
                                 <WrapPanel Margin="0,12,0,0">
                                     <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="AddLauncher_Click">
@@ -198,13 +206,13 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" MinWidth="{StaticResource ControlColumn}" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
                                         <TextBlock Text="{DynamicResource S.Chars.Title}" Style="{StaticResource CardTitle}" />
-                                        <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" Text="{DynamicResource S.Chars.Text}" />
+                                        <TextBlock Style="{StaticResource Description}" Margin="0,4,0,0" Text="{DynamicResource S.Chars.Text}" />
                                     </StackPanel>
-                                    <CheckBox x:Name="CharsSwitch" Grid.Column="1" Style="{StaticResource Switch}" VerticalAlignment="Top" Margin="16,2,0,0"
+                                    <CheckBox x:Name="CharsSwitch" Grid.Column="1" Style="{StaticResource Switch}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="16,2,0,0"
                                               Click="CharsSwitch_Click" />
                                 </Grid>
                                 <StackPanel x:Name="CharRows" Margin="0,6,0,0" />
@@ -268,25 +276,27 @@
                                 </Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" MinWidth="{StaticResource ControlColumn}" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
                                     <TextBlock Text="{DynamicResource S.Shot.Title}" Style="{StaticResource CardTitle}" />
-                                    <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,10" Text="{DynamicResource S.Shot.Text}" />
-                                    <ui:HotkeyEditor x:Name="ShotHotkey" />
+                                    <TextBlock Style="{StaticResource Description}" Margin="0,4,0,0" Text="{DynamicResource S.Shot.Text}" />
                                 </StackPanel>
                                 <!-- Toolbar order: drag the chips; the number is the tool's key in the editor -->
                                 <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,16,0,0">
                                     <TextBlock Text="{DynamicResource S.Shot.Tools}" Style="{StaticResource Text}" FontWeight="SemiBold" />
-                                    <TextBlock Text="{DynamicResource S.Shot.ToolsText}" Style="{StaticResource Muted}" Margin="0,2,0,8" />
+                                    <TextBlock Text="{DynamicResource S.Shot.ToolsText}" Style="{StaticResource Description}" Margin="0,2,170,8" /> <!-- right = ControlColumn: spans both columns -->
                                     <StackPanel x:Name="ShotTools" Orientation="Horizontal" HorizontalAlignment="Left" />
                                 </StackPanel>
                                 <!-- Full card width, under the switch column too -->
                                 <Expander Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource Accordion}" Header="{DynamicResource S.Shot.AllCommands}" Margin="0,14,0,0">
                                     <StackPanel x:Name="ShotHelp" />
                                 </Expander>
-                                <CheckBox x:Name="ShotSwitch" Grid.Column="1" Style="{StaticResource Switch}" VerticalAlignment="Top" Margin="16,2,0,0"
-                                          Click="ShotSwitch_Click" />
+                                <!-- Right column: switch, and the hotkey under it (every card keeps its controls on the right) -->
+                                <StackPanel Grid.Column="1" Margin="16,2,0,0">
+                                    <CheckBox x:Name="ShotSwitch" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="ShotSwitch_Click" />
+                                    <ui:HotkeyEditor x:Name="ShotHotkey" HorizontalAlignment="Right" Margin="0,12,0,0" />
+                                </StackPanel>
                             </Grid>
                         </Border>
 
@@ -300,7 +310,7 @@
                         <Border Style="{StaticResource Card}">
                             <StackPanel>
                                 <TextBlock Text="{DynamicResource S.Language.Title}" Style="{StaticResource CardTitle}" />
-                                <TextBlock Text="{DynamicResource S.Language.Text}" Style="{StaticResource Muted}" Margin="0,4,0,0" />
+                                <TextBlock Text="{DynamicResource S.Language.Text}" Style="{StaticResource Description}" Margin="{StaticResource DescriptionMargin}" />
                                 <WrapPanel x:Name="UiLanguages" Margin="0,12,0,0" />
                             </StackPanel>
                         </Border>
@@ -314,30 +324,14 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" MinWidth="{StaticResource ControlColumn}" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
                                         <TextBlock Text="{DynamicResource S.Autostart.Title}" Style="{StaticResource CardTitle}" />
-                                        <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,0" Text="{DynamicResource S.Autostart.Text}" />
+                                        <TextBlock Style="{StaticResource Description}" Margin="0,4,0,0" Text="{DynamicResource S.Autostart.Text}" />
                                     </StackPanel>
-                                    <CheckBox x:Name="AutostartSwitch" Grid.Column="1" Style="{StaticResource Switch}" VerticalAlignment="Top" Margin="16,2,0,0"
+                                    <CheckBox x:Name="AutostartSwitch" Grid.Column="1" Style="{StaticResource Switch}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="16,2,0,0"
                                               Click="AutostartSwitch_Click" />
-                                </Grid>
-
-                                <Border Style="{StaticResource Divider}" />
-
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel>
-                                        <TextBlock Text="{DynamicResource S.Exit.Title}" Style="{StaticResource CardTitle}" />
-                                        <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,10" Text="{DynamicResource S.Exit.Text}" />
-                                        <ui:HotkeyEditor x:Name="ExitHotkey" />
-                                    </StackPanel>
-                                    <Button Grid.Column="1" Content="{DynamicResource S.Exit.Button}" Style="{StaticResource GhostButton}" VerticalAlignment="Top"
-                                            Margin="16,0,0,0" Click="Exit_Click" />
                                 </Grid>
                             </StackPanel>
                         </Border>
@@ -350,13 +344,13 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" MinWidth="{StaticResource ControlColumn}" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
                                         <TextBlock Text="{DynamicResource S.Updates.Auto}" Style="{StaticResource CardTitle}" />
-                                        <TextBlock Text="{DynamicResource S.Updates.AutoText}" Style="{StaticResource Muted}" Margin="0,4,0,0" />
+                                        <TextBlock Text="{DynamicResource S.Updates.AutoText}" Style="{StaticResource Description}" Margin="0,4,0,0" />
                                     </StackPanel>
-                                    <CheckBox x:Name="UpdatesSwitch" Grid.Column="1" Style="{StaticResource Switch}" VerticalAlignment="Top" Margin="16,2,0,0"
+                                    <CheckBox x:Name="UpdatesSwitch" Grid.Column="1" Style="{StaticResource Switch}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="16,2,0,0"
                                               Click="UpdatesSwitch_Click" />
                                 </Grid>
                                 <Border Style="{StaticResource Divider}" />

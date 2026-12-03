@@ -35,7 +35,6 @@ public sealed class AppSettings
     public string ToggleWinBlockHotkey { get; set; } = HotkeyDefaults.ToggleWinBlock;
     public string ToggleSkipHotkey { get; set; } = HotkeyDefaults.ToggleSkip;
     public string ScreenshotHotkey { get; set; } = HotkeyDefaults.Screenshot;
-    public string ExitHotkey { get; set; } = HotkeyDefaults.Exit;
     /// <summary>Flips Windows' "automatically hide the taskbar" (the state itself lives in Windows).</summary>
     public string TaskbarHotkey { get; set; } = HotkeyDefaults.Taskbar;
 
@@ -88,7 +87,6 @@ public static class HotkeyDefaults
     public const string EmDash = "Alt+OemMinus";
     public const string ToggleSkip = "Ctrl+Alt+F9";
     public const string Screenshot = "PrintScreen";
-    public const string Exit = "Ctrl+Alt+F12";
     public const string Taskbar = "Ctrl+Alt+F8";
 }
 
@@ -131,8 +129,7 @@ public static class SettingsStore
 
     private static AppSettings Migrate(AppSettings s)
     {
-        // v2: "exit" moved from Ctrl+Alt+F9 to Ctrl+Alt+F12.
-        if (s.Version < 2 && s.ExitHotkey == "Ctrl+Alt+F9") s.ExitHotkey = HotkeyDefaults.Exit;
+        // v2 moved the exit hotkey; the exit hotkey itself was removed in 0.9.5.
         // v3: interface languages. Everyone before that had the Russian UI — keep it.
         if (s.Version < 3 && string.IsNullOrWhiteSpace(s.Language)) s.Language = "ru";
         // v4: the Russian UI was dropped — Russian users get Ukrainian.

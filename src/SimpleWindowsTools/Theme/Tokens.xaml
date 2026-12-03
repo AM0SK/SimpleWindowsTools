@@ -9,6 +9,11 @@
 
     <!-- Colors live in Dark.xaml / Light.xaml (swapped by Theme.cs). -->
 
+    <!-- Settings cards: the right column (switch + hotkey) is at least this wide in every card, so all
+         descriptions end on one line and keep a gap to it; the text grows with the window. -->
+    <sys:Double x:Key="ControlColumn">170</sys:Double> <!-- ↺ 30 + 6 + chip ~104 = 140, so ~30 px gap before the reset button -->
+    <Thickness x:Key="DescriptionMargin">0,4,170,0</Thickness> <!-- right = ControlColumn, for text outside a two-column card grid -->
+
     <!-- Type -->
     <FontFamily x:Key="FontDisplay">Space Grotesk, Segoe UI Variable Display, Segoe UI</FontFamily>
     <FontFamily x:Key="FontSans">Inter, Segoe UI Variable Text, Segoe UI</FontFamily>

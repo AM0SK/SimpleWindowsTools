@@ -213,13 +213,6 @@ public static class Strings
             "Не вдалося змінити автозапуск. Подробиці — у log.txt у теці налаштувань.",
             "Couldn't change autostart. Details are in log.txt in the settings folder.",
         },
-        ["S.Exit.Title"] = new[] { "Закрити програму", "Quit the app" },
-        ["S.Exit.Text"] = new[]
-        {
-            "Хрестик вікна лише ховає його — програма продовжує працювати в треї.",
-            "The window's × only hides it; the app keeps running in the tray.",
-        },
-        ["S.Exit.Button"] = new[] { "Вийти", "Quit" },
         ["S.Version"] = new[] { "Версія {0} · налаштування: {1}", "Version {0} · settings: {1}" },
         ["S.Tab.Features"] = new[] { "Функції", "Features" },
         ["S.Tab.App"] = new[] { "Налаштування", "Settings" },
@@ -346,7 +339,6 @@ public static class Strings
         ["C.Title.Char"] = new[] { "символ {0}", "the character {0}" },
         ["C.Title.Shot"] = new[] { "скриншот", "screenshots" },
         ["C.Title.Taskbar"] = new[] { "автоприховування панелі завдань", "taskbar auto-hide" },
-        ["C.Title.Exit"] = new[] { "закриття програми", "quitting the app" },
         ["C.InUse"] = new[] { "Уже використовується: {0}", "Already used for {0}" },
         ["C.TakenByOther"] = new[] { "Це сполучення вже зайняте іншою програмою", "Another app already uses this shortcut" },
         ["C.LayoutOn"] = new[] { "Розкладка: увімк", "Layout pill: on" },

@@ -16,6 +16,10 @@
     <Style x:Key="Muted" TargetType="TextBlock" BasedOn="{StaticResource Text}">
         <Setter Property="Foreground" Value="{DynamicResource InkMuted}" />
     </Style>
+    <!-- Card description: grows with the window; its right edge is set by the card's right column (ControlColumn) -->
+    <Style x:Key="Description" TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
     <Style x:Key="H1" TargetType="TextBlock" BasedOn="{StaticResource Text}">
         <Setter Property="FontFamily" Value="{StaticResource FontDisplay}" />
         <Setter Property="FontSize" Value="15" />

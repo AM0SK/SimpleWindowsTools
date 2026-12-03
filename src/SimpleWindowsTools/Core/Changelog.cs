@@ -13,6 +13,22 @@ public static class Changelog
 
     public static readonly Release[] Releases =
     {
+        new("0.9.6", new DateOnly(2026, 12, 3), new[]
+        {
+            new[] { "Сполучення клавіш у налаштуваннях тепер завжди праворуч: у функцій — під перемикачем, у програм і символів — біля правого краю",
+                    "Shortcuts in the settings are now always on the right: under the switch for features, at the right edge for apps and characters" },
+            new[] { "Символи в рядках показано як значки, а інструменти скриншота — пунктиром з ручкою для перетягування, щоб їх не плутати з кнопками",
+                    "Characters in the rows are shown as icons, and the screenshot tools have a dashed outline with a drag handle, so they don't look like buttons" },
+            new[] { "Описи в картках закінчуються на одній лінії з відступом до правої колонки й ширшають разом із вікном",
+                    "Card descriptions end on one line with a gap before the right column, and widen with the window" },
+            new[] { "Прибрано значок олівця з сполучень клавіш — чипи стали компактнішими",
+                    "The pencil icon is gone from the shortcut chips, so they're more compact" },
+        }),
+        new("0.9.5", new DateOnly(2026, 12, 3), new[]
+        {
+            new[] { "Прибрано блок «Закрити програму» з налаштувань і сполучення Ctrl+Alt+F12. Вийти можна з меню в треї",
+                    "Removed the “Quit the app” block from the settings and the Ctrl+Alt+F12 shortcut. Quit from the tray menu" },
+        }),
         new("0.9.4", new DateOnly(2026, 12, 3), new[]
         {
             new[] { "Плашка розкладки тепер без тіні",

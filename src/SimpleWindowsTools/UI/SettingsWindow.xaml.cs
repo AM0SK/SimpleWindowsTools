@@ -35,7 +35,6 @@ public partial class SettingsWindow : Window
         BuildLaunchRows();
         BuildCharRows();
         ShotHotkey.Init(_app, HotkeyId.Screenshot);
-        ExitHotkey.Init(_app, HotkeyId.Exit);
 
         BuildUiLanguageChips();
         ApplyLanguage(); // also does Refresh()
@@ -85,7 +84,6 @@ public partial class SettingsWindow : Window
         foreach (var editor in _charEditors) editor.Refresh();
         ShotHotkey.Refresh();
         ShotSwitch.IsChecked = s.ScreenshotEnabled;
-        ExitHotkey.Refresh();
         foreach (var chip in UiLanguages.Children.OfType<ToggleButton>())
             chip.IsChecked = (UiLanguage)chip.Tag == Loc.Current;
         UpdatesSwitch.IsChecked = s.CheckUpdates;
@@ -336,7 +334,10 @@ public partial class SettingsWindow : Window
         foreach (var tool in Screenshot.ToolOrder.Normalize(_app.Settings.ScreenshotTools))
         {
             var (icon, thickness, hint) = Screenshot.ToolOrder.Look(tool);
+            var grip = new TextBlock { Text = "\u283F", FontFamily = new FontFamily("Segoe UI Symbol"), FontSize = 13, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
+            grip.SetResourceReference(TextBlock.ForegroundProperty, "InkFaint");
             var number = new TextBlock { Text = n.ToString(), Style = (Style)FindResource("KeyChipText"), VerticalAlignment = VerticalAlignment.Center };
+            number.SetResourceReference(TextBlock.ForegroundProperty, "InkMuted");
             var path = new System.Windows.Shapes.Path
             {
                 Data = Geometry.Parse(icon),
@@ -351,15 +352,25 @@ public partial class SettingsWindow : Window
                 VerticalAlignment = VerticalAlignment.Center,
             };
             path.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "Ink");
+            var content = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6, 7, 10, 7), Children = { grip, number, path } };
+            var outline = new System.Windows.Shapes.Rectangle
+            {
+                RadiusX = 8,
+                RadiusY = 8,
+                StrokeThickness = 1,
+                StrokeDashArray = new DoubleCollection { 3, 2 },
+                SnapsToDevicePixels = true,
+                IsHitTestVisible = false,
+            };
+            outline.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "InkFaint");
             var chip = new Border
             {
-                Style = (Style)FindResource("KeyChip"),
-                Padding = new Thickness(10, 7, 10, 7),
+                Background = Brushes.Transparent, // hit-testable for dragging
                 Margin = new Thickness(0, 0, 6, 0),
                 Cursor = System.Windows.Input.Cursors.SizeWE,
                 Tag = tool,
                 ToolTip = Loc.F(hint, n) + " · " + Loc.T("Sh.DragHint"),
-                Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { number, path } },
+                Child = new Grid { Children = { content, outline } },
             };
             ShotTools.Children.Add(chip);
             n++;
@@ -405,9 +416,9 @@ public partial class SettingsWindow : Window
             var text = new StackPanel { VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 0, 12, 0), Children = { name, path } };
             Grid.SetColumn(text, 1);
 
-            var editor = new HotkeyEditor { VerticalAlignment = VerticalAlignment.Top };
+            var editor = new HotkeyEditor { VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Right };
             editor.InitLauncher(_app, entry.Id);
-            Grid.SetColumn(editor, 2);
+            Grid.SetColumn(editor, 3);
             _launchEditors.Add(editor);
 
             var id = entry.Id;
@@ -416,14 +427,14 @@ public partial class SettingsWindow : Window
                 Style = (Style)FindResource("CaptionButton"),
                 Width = 30,
                 Height = 30,
-                Margin = new Thickness(6, 0, 0, 0),
+                Margin = new Thickness(0, 0, 6, 0),
                 FontSize = 12,
                 Content = "\uE74D", // trash can
                 ToolTip = Loc.T("S.Launch.Remove"),
                 VerticalAlignment = VerticalAlignment.Top,
             };
             remove.Click += (_, _) => { _app.RemoveLauncher(id); BuildLaunchRows(); };
-            Grid.SetColumn(remove, 3);
+            Grid.SetColumn(remove, 2);
 
             row.Children.Add(icon);
             row.Children.Add(text);
@@ -512,7 +523,7 @@ public partial class SettingsWindow : Window
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-            var glyph = GlyphBox(entry.Text, 30, entry.Text.Length > 2 ? 12 : 16);
+            var glyph = GlyphBox(entry.Text, 30, entry.Text.Length > 2 ? 13 : 20);
             glyph.VerticalAlignment = VerticalAlignment.Top;
             glyph.Margin = new Thickness(0, 0, 12, 0);
 
@@ -530,9 +541,9 @@ public partial class SettingsWindow : Window
             var text = new StackPanel { VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, -1, 12, 0), Children = { name, code } };
             Grid.SetColumn(text, 1);
 
-            var editor = new HotkeyEditor { VerticalAlignment = VerticalAlignment.Top };
+            var editor = new HotkeyEditor { VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Right };
             editor.InitChar(_app, entry.Id);
-            Grid.SetColumn(editor, 2);
+            Grid.SetColumn(editor, 3);
             _charEditors.Add(editor);
 
             var id = entry.Id;
@@ -541,14 +552,14 @@ public partial class SettingsWindow : Window
                 Style = (Style)FindResource("CaptionButton"),
                 Width = 30,
                 Height = 30,
-                Margin = new Thickness(6, 0, 0, 0),
+                Margin = new Thickness(0, 0, 6, 0),
                 FontSize = 12,
                 Content = "\uE74D", // trash can
                 ToolTip = Loc.T("S.Launch.Remove"),
                 VerticalAlignment = VerticalAlignment.Top,
             };
             remove.Click += (_, _) => { _app.RemoveChar(id); BuildCharRows(); };
-            Grid.SetColumn(remove, 3);
+            Grid.SetColumn(remove, 2);
 
             row.Children.Add(glyph);
             row.Children.Add(text);
@@ -562,7 +573,7 @@ public partial class SettingsWindow : Window
         if (PopularChars.Visibility == Visibility.Visible) BuildPopularChars();
     }
 
-    /// <summary>Square pill with the character in it (invisible spaces get a stand-in).</summary>
+    /// <summary>The character as an icon: no fill or outline, so it doesn't read as a button (invisible spaces get a stand-in).</summary>
     private Border GlyphBox(string text, double size, double fontSize)
     {
         var glyph = new TextBlock
@@ -579,14 +590,10 @@ public partial class SettingsWindow : Window
             MinWidth = size,
             Height = size,
             MaxWidth = 90,
-            Padding = new Thickness(4, 0, 4, 0),
-            BorderThickness = new Thickness(1),
-            CornerRadius = (CornerRadius)FindResource("RadiusSm"),
             Child = glyph,
             ToolTip = CharTyper.Visible(text),
+            Background = Brushes.Transparent,
         };
-        box.SetResourceReference(Border.BackgroundProperty, "PillNeutralBg");
-        box.SetResourceReference(Border.BorderBrushProperty, "PillNeutralRing");
         return box;
     }
 
@@ -732,7 +739,6 @@ public partial class SettingsWindow : Window
                 "Simple Windows Tools", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
-    private void Exit_Click(object sender, RoutedEventArgs e) => _app.RequestExit();
     private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
 }

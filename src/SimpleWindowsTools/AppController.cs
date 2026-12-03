@@ -14,7 +14,7 @@ namespace SimpleWindowsTools;
 /// Owns the modules, settings and hotkeys; the tray menu and the settings window both go through it,
 /// so a change made in one place shows up everywhere. New features (screenshots, …) plug in here.
 /// </summary>
-public enum HotkeyId { ToggleOverlay, ToggleSkip, ToggleWinBlock, Screenshot, Exit, Taskbar }
+public enum HotkeyId { ToggleOverlay, ToggleSkip, ToggleWinBlock, Screenshot, Taskbar }
 
 public sealed class AppController : IDisposable
 {
@@ -64,9 +64,6 @@ public sealed class AppController : IDisposable
             new(HotkeyId.Taskbar, "C.Title.Taskbar", HotkeyDefaults.Taskbar,
                 s => s.TaskbarHotkey, (s, v) => s.TaskbarHotkey = v,
                 () => SetTaskbarAutoHide(!TaskbarAutoHide.IsOn, notify: true)),
-            new(HotkeyId.Exit, "C.Title.Exit", HotkeyDefaults.Exit,
-                s => s.ExitHotkey, (s, v) => s.ExitHotkey = v,
-                RequestExit),
         }.ToDictionary(d => d.Id);
 
         _hook.Start();

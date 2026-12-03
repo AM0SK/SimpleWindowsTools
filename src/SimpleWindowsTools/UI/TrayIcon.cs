@@ -129,10 +129,9 @@ public sealed class TrayIcon : IDisposable
         _dashItem.Checked = _app.Settings.CharsEnabled;
         _overlayItem.ShortcutKeyDisplayString = _app.GetHotkey(HotkeyId.ToggleOverlay).Display;
         _winItem.ShortcutKeyDisplayString = _app.GetHotkey(HotkeyId.ToggleWinBlock).Display;
-        _exitItem.ShortcutKeyDisplayString = _app.GetHotkey(HotkeyId.Exit).Display;
         _shotItem.ShortcutKeyDisplayString = _app.GetHotkey(HotkeyId.Screenshot).Display;
         _shotItem.ShowShortcutKeys = true;
-        foreach (var item in new[] { _overlayItem, _skipItem, _winItem, _exitItem }) item.ShowShortcutKeys = true;
+        foreach (var item in new[] { _overlayItem, _skipItem, _winItem }) item.ShowShortcutKeys = true;
     }
 
     /// <summary>Windows notification ("balloon" → a toast on 10/11). Clicking it opens the updates.</summary>
