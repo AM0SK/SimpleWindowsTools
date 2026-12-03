@@ -26,7 +26,30 @@ public static class Updater
 
     public static string RepoUrl => $"https://github.com/{Owner}/{Repo}";
     public static string ReleasesUrl => RepoUrl + "/releases";
-    private static string LatestApi => $"https://api.github.com/repos/{Owner}/{Repo}/releases/latest";
+
+    /// <summary>"New issue" page with the app version and Windows version already in the body (the user adds the rest).</summary>
+    public static string NewIssueUrl(string version, string windows)
+    {
+        string body = $"**App version:** {version}\n**Windows:** {windows}\n\n**What happened, or what would you like to see:**\n\n";
+        return $"{RepoUrl}/issues/new?body={Uri.EscapeDataString(body)}";
+    }
+
+    /// <summary>"Windows 11 Pro 24H2 (build 26100)" from the registry. ProductName still says "Windows 10" on 11, so the build decides.</summary>
+    public static string WindowsVersion()
+    {
+        try
+        {
+            using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
+            string name = key?.GetValue("ProductName") as string ?? "Windows";
+            string display = key?.GetValue("DisplayVersion") as string ?? "";
+            string build = key?.GetValue("CurrentBuild") as string ?? Environment.OSVersion.Version.Build.ToString();
+            if (int.TryParse(build, out int b) && b >= 22000) name = name.Replace("Windows 10", "Windows 11");
+            return $"{name} {display} (build {build})".Replace("  ", " ");
+        }
+        catch { return Environment.OSVersion.VersionString; }
+    }
+
+    private static string LatestApi =>$"https://api.github.com/repos/{Owner}/{Repo}/releases/latest";
 
     public static Version CurrentVersion { get; } = Normalize(Assembly.GetExecutingAssembly().GetName().Version ?? new Version(0, 0, 0));
 

@@ -13,6 +13,15 @@ public static class Changelog
 
     public static readonly Release[] Releases =
     {
+        new("0.9.2", new DateOnly(2026, 12, 3), new[]
+        {
+            new[] { "Пропущена мова тепер помітно перекреслена червоною рискою, а її чип виглядає вимкненим",
+                    "A skipped language is now clearly crossed out with a red line, and its chip looks switched off" },
+            new[] { "Вибраний варіант (мова інтерфейсу) позначено помітнішою галочкою в кружечку",
+                    "The selected option (interface language) is marked with a bolder check in a circle" },
+            new[] { "У «Налаштуваннях» з'явилося посилання «Повідомити про проблему або ідею» — відкриває заявку на GitHub з уже вписаними версіями програми й Windows",
+                    "Settings now has a “Report a bug or suggest an idea” link: it opens a GitHub issue with the app and Windows versions already filled in" },
+        }),
         new("0.9.1", new DateOnly(2026, 11, 27), new[]
         {
             new[] { "Вкладка «Програма» тепер називається «Налаштування», внизу — посилання на сторінку проєкту на GitHub",

@@ -169,6 +169,12 @@ public partial class SettingsWindow : Window
         catch (Exception ex) { Log.Error("Opening the GitHub page failed", ex); }
     }
 
+    private void FeedbackLink_Click(object sender, RoutedEventArgs e)
+    {
+        try { Modules.AppLauncher.OpenUrl(Updater.NewIssueUrl(Updater.CurrentVersion.ToString(), Updater.WindowsVersion())); }
+        catch (Exception ex) { Log.Error("Opening the new issue page failed", ex); }
+    }
+
     /// <summary>The history list scrolls inside the page; at its top/bottom the wheel goes on to the page.</summary>
     private void PassWheelAtEdges(object sender, System.Windows.Input.MouseWheelEventArgs e)
     {

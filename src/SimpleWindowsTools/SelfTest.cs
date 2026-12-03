@@ -642,6 +642,11 @@ internal static class SelfTest
         Check("no setup asset → nothing", Updater.ParseLatest(Release("v0.6.0", asset: "other.zip"), current) is null);
         Check("asset outside this repo refused", Updater.ParseLatest(Release("v0.6.0", url: "https://example.com/SimpleWindowsTools-Setup.exe"), current) is null);
         Check("current version from the assembly", Updater.CurrentVersion.ToString() == System.Reflection.Assembly.GetExecutingAssembly().GetName().Version?.ToString(3));
+        var issue = Updater.NewIssueUrl("1.2.3", "Windows 11 Pro 24H2 (build 26100)");
+        Check("issue link goes to this repo", issue.StartsWith("https://github.com/AM0SK/SimpleWindowsTools/issues/new?body="));
+        Check("issue link carries both versions", Uri.UnescapeDataString(issue).Contains("1.2.3") && Uri.UnescapeDataString(issue).Contains("Windows 11 Pro 24H2"));
+        Check("issue link is escaped", !issue.Contains(" ") && !issue.Contains("\n"));
+        Check("Windows version is read", Updater.WindowsVersion().StartsWith("Windows"));
 
         var tmp = Path.Combine(SettingsStore.Folder, "fake.exe");
         File.WriteAllText(tmp, "<html>not found</html>");

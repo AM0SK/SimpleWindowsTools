@@ -205,7 +205,8 @@
         </Setter>
     </Style>
 
-    <!-- Language chip (skip languages): checked = skipped, accent pill with a slashed-circle mark -->
+    <!-- Language chip (skip languages): checked = skipped — "switched off" look: no fill, dashed outline,
+         faint label with a thick red line through it -->
     <Style x:Key="LangChip" TargetType="ToggleButton">
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -213,25 +214,30 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
-                    <Border x:Name="Box" Height="30" MinWidth="52" Padding="12,0" CornerRadius="{StaticResource RadiusSm}" BorderThickness="1"
-                            Background="{DynamicResource PillNeutralBg}" BorderBrush="{DynamicResource PillNeutralRing}">
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <TextBlock x:Name="Mark" Text="&#xE711;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="9"
-                                       Margin="0,1,6,0" VerticalAlignment="Center" Visibility="Collapsed" Foreground="{DynamicResource AccentSolid}" />
-                            <TextBlock x:Name="Label" Text="{TemplateBinding Content}" FontFamily="{StaticResource FontSans}" FontSize="12.5"
-                                       FontWeight="SemiBold" Foreground="{DynamicResource Ink}" />
-                        </StackPanel>
-                    </Border>
+                    <Grid>
+                        <Border x:Name="Box" Height="30" MinWidth="52" Padding="12,0" CornerRadius="{StaticResource RadiusSm}" BorderThickness="1"
+                                Background="{DynamicResource PillNeutralBg}" BorderBrush="{DynamicResource PillNeutralRing}">
+                            <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock x:Name="Label" Text="{TemplateBinding Content}" FontFamily="{StaticResource FontSans}" FontSize="12.5"
+                                           FontWeight="SemiBold" Foreground="{DynamicResource Ink}" />
+                                <Rectangle x:Name="Strike" Height="2" RadiusX="1" RadiusY="1" Margin="-5,1,-5,0" VerticalAlignment="Center"
+                                           Fill="{DynamicResource Critical}" Visibility="Collapsed" />
+                            </Grid>
+                        </Border>
+                        <Rectangle x:Name="Dash" RadiusX="8" RadiusY="8" StrokeThickness="1" StrokeDashArray="3 2" SnapsToDevicePixels="True"
+                                   Stroke="{DynamicResource InkFaint}" Visibility="Collapsed" IsHitTestVisible="False" />
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource InkFaint}" />
+                            <Setter TargetName="Dash" Property="Stroke" Value="{DynamicResource InkMuted}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource PillAccentBg}" />
-                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource PillAccentRing}" />
-                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource AccentSolid}" />
-                            <Setter TargetName="Label" Property="TextDecorations" Value="Strikethrough" />
-                            <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Box" Property="Background" Value="Transparent" />
+                            <Setter TargetName="Box" Property="BorderBrush" Value="Transparent" />
+                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource InkFaint}" />
+                            <Setter TargetName="Strike" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Dash" Property="Visibility" Value="Visible" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -247,8 +253,12 @@
                     <Border x:Name="Box" Height="30" MinWidth="52" Padding="12,0" CornerRadius="{StaticResource RadiusSm}" BorderThickness="1"
                             Background="{DynamicResource PillNeutralBg}" BorderBrush="{DynamicResource PillNeutralRing}">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <TextBlock x:Name="Mark" Text="&#xE73E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10"
-                                       Margin="0,1,6,0" VerticalAlignment="Center" Visibility="Collapsed" Foreground="{DynamicResource AccentSolid}" />
+                            <!-- Check mark: accent disc with a bold dark tick -->
+                            <Grid x:Name="Mark" Width="16" Height="16" Margin="0,0,7,0" VerticalAlignment="Center" Visibility="Collapsed">
+                                <Ellipse Fill="{DynamicResource AccentSolid}" />
+                                <Path Data="M4.6,8.3 L7,10.5 L11.4,5.6" Stroke="{DynamicResource Surface100}" StrokeThickness="2"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                            </Grid>
                             <TextBlock x:Name="Label" Text="{TemplateBinding Content}" FontFamily="{StaticResource FontSans}" FontSize="12.5"
                                        FontWeight="SemiBold" Foreground="{DynamicResource Ink}" />
                         </StackPanel>

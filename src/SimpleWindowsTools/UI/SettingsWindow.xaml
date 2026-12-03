@@ -406,6 +406,12 @@
                                 <Run Text="{DynamicResource S.Repo}" />
                             </Hyperlink>
                         </TextBlock>
+                        <TextBlock Style="{StaticResource Text}" FontSize="11.5" Margin="4,4,0,0">
+                            <Hyperlink x:Name="FeedbackLink" Click="FeedbackLink_Click" Foreground="{DynamicResource AccentSolid}"
+                                       ToolTip="{DynamicResource S.Feedback.Tip}">
+                                <Run Text="{DynamicResource S.Feedback}" />
+                            </Hyperlink>
+                        </TextBlock>
                     </StackPanel>
                 </StackPanel>
             </ScrollViewer>
