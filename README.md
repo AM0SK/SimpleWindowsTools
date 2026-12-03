@@ -7,9 +7,22 @@ screenshot editor. Dark interface in English and Ukrainian; updates itself from 
 
 **[⬇ Download the latest version](https://github.com/AM0SK/SimpleWindowsTools/releases/latest)** — `SimpleWindowsTools-Setup.exe`
 
-![Settings, features tab](docs/screenshots/settings-features.png)
+### Layout pill
+
+Switch the keyboard layout and the new language shows up for a moment in the middle of the screen you're working on,
+so you never type a sentence in the wrong one. Any installed language works; rarely used ones can be skipped.
+
+![Layout pill](docs/screenshots/layout-pill.png)
+
+### Screenshot editor
+
+`PrintScreen`, select an area, add arrows, frames, lines, text, blur or a freehand line, then copy or save.
+
+![Screenshot editor](docs/screenshots/screenshot-editor.png)
 
 ## Features
+
+![Settings, features tab](docs/screenshots/settings-features.png)
 
 | Feature | What it does | Default hotkey |
 | --- | --- | --- |
@@ -39,9 +52,7 @@ It works in any keyboard layout and in any app, including ones running as admini
 - The em dash on `Alt` + `-` is the first row by default; you can change its shortcut or remove it.
   The switch on the card turns all rows off at once (also in the tray menu).
 
-### Screenshot editor
-
-![Screenshot editor](docs/screenshots/screenshot-editor.png)
+### Screenshot editor keys
 
 | Keys | Action |
 | --- | --- |
@@ -58,10 +69,6 @@ It works in any keyboard layout and in any app, including ones running as admini
 | `Esc` | Close |
 
 The last color, thickness, text size, blur strength, tool order and save folder are remembered.
-
-### Layout pill
-
-![Layout pill](docs/screenshots/layout-pill.png)
 
 ### Settings tab
 
