@@ -13,6 +13,11 @@ public static class Changelog
 
     public static readonly Release[] Releases =
     {
+        new("0.9.3", new DateOnly(2026, 12, 3), new[]
+        {
+            new[] { "Опис плашки розкладки більше не перелічує конкретні мови",
+                    "The layout pill description no longer lists specific languages" },
+        }),
         new("0.9.2", new DateOnly(2026, 12, 3), new[]
         {
             new[] { "Пропущена мова тепер помітно перекреслена червоною рискою, а її чип виглядає вимкненим",

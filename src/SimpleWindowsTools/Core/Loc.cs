@@ -83,8 +83,8 @@ public static class Strings
         ["S.Overlay.Title"] = new[] { "Плашка розкладки", "Layout pill" },
         ["S.Overlay.Text"] = new[]
         {
-            "Під час зміни мови показує EN / RU / UA посередині екрана, де відкрите активне вікно.",
-            "Shows EN / RU / UA in the middle of the active window's screen when the language changes.",
+            "Під час зміни мови ненадовго показує її код посередині екрана, де відкрите активне вікно.",
+            "Briefly shows the new language's code in the middle of the active window's screen when the language changes.",
         },
         ["S.Overlay.Duration"] = new[] { "Час показу", "Show for" },
         ["S.Overlay.FontSize"] = new[] { "Розмір тексту", "Text size" },
@@ -396,7 +396,7 @@ public static class Strings
         ["I.Reinstall"] = new[] { "Перевстановлення {0}", "Reinstall {0}" },
         ["I.Update"] = new[] { "Оновлення {0} → {1}", "Update {0} → {1}" },
         ["I.Intro"] = new[] { "Маленька програма в треї для Windows 10 і 11:", "A small tray app for Windows 10 and 11:" },
-        ["I.F1"] = new[] { "•  плашка EN / RU / UA і пропуск непотрібних мов", "•  EN / RU / UA layout pill and skipping unneeded languages" },
+        ["I.F1"] = new[] { "•  плашка з поточною мовою і пропуск непотрібних мов", "•  current language pill and skipping unneeded languages" },
         ["I.F2"] = new[] { "•  блокування клавіші Win, Win + Space і Alt + Space", "•  blocks the Win key, Win + Space and Alt + Space" },
         ["I.F6"] = new[] { "•  автоприховування панелі завдань гарячою клавішею", "•  taskbar auto-hide on a hotkey" },
         ["I.F7"] = new[] { "•  запуск будь-яких програм своїми сполученнями клавіш", "•  launch any app with your own shortcut" },

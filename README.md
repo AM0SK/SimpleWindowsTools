@@ -13,7 +13,7 @@ screenshot editor. Dark interface in English and Ukrainian; updates itself from 
 
 | Feature | What it does | Default hotkey |
 | --- | --- | --- |
-| **Layout pill** | Shows EN / RU / UA (any installed language) for a moment in the middle of the screen when the keyboard layout changes. | `Ctrl+Alt+F10` on/off |
+| **Layout pill** | Briefly shows the new language's code in the middle of the screen when the keyboard layout changes. Works with any installed language. | `Ctrl+Alt+F10` on/off |
 | **Skip languages** | Chosen layouts are left out when you switch with Alt+Shift / Win+Space; a skipped one is shown crossed out in red. The hotkey brings them back for a while. | `Ctrl+Alt+F9` |
 | **Win key blocker** | Win doesn't open Start; Win+Space and Alt+Space do nothing. Handy for games and for people who hit Win by accident. | `Ctrl+Alt+F11` on/off |
 | **Taskbar auto-hide** | Turns Windows' “Automatically hide the taskbar” on and off. Works on Windows 10 and 11, for the taskbars on all monitors. | `Ctrl+Alt+F8` |
