@@ -197,7 +197,10 @@ internal static class DebugRender
         using (var dc = visual.RenderOpen())
         {
             dc.DrawRectangle(background, null, new Rect(0, 0, w, h));
-            dc.DrawRectangle(new VisualBrush(root), null, new Rect(0, 0, w, h));
+            // Absolute viewbox = the layout box itself. The default stretches the visible content bounds over the
+            // rectangle, which distorts anything with empty margins (the shadowless layout pill).
+            var brush = new VisualBrush(root) { Viewbox = new Rect(0, 0, w, h), ViewboxUnits = BrushMappingMode.Absolute, Stretch = Stretch.Fill };
+            dc.DrawRectangle(brush, null, new Rect(0, 0, w, h));
         }
         var bmp = new RenderTargetBitmap((int)(w * 2), (int)(h * 2), 192, 192, PixelFormats.Pbgra32);
         bmp.Render(visual);
