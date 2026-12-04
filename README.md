@@ -36,7 +36,7 @@ so you never type a sentence in the wrong one. Any installed language works; rar
 
 Every hotkey can be changed: click it in the settings window and press a new combination (↺ resets it).
 The app won't let two features, apps or characters share a combination, and warns if another program already holds it.
-Open the settings by clicking the tray icon; its right-click menu has the on/off toggles too.
+Open the settings by clicking the tray icon; its right-click menu has the on/off toggles too, and **Exit**.
 
 ### Characters
 
