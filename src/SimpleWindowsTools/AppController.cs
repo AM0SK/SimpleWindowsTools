@@ -123,6 +123,12 @@ public sealed class AppController : IDisposable
         Commit();
     }
 
+    public void SetEmojis(bool on)
+    {
+        Settings.EmojisEnabled = on;
+        Commit();
+    }
+
     /// <summary>Switches the interface language right away (open windows follow through resources).</summary>
     public void SetLanguage(UiLanguage lang)
     {
@@ -351,7 +357,7 @@ public sealed class AppController : IDisposable
         _layout.Enabled = Settings.LayoutOverlayEnabled
             || (Settings.SkipLanguagesEnabled && Settings.SkippedLanguages.Count > 0);
         _winBlocker.Enabled = Settings.WinBlockEnabled;
-        _chars.Enabled = Settings.CharsEnabled;
+        _chars.Enabled = Settings.CharsEnabled || Settings.EmojisEnabled; // each list is filtered in UpdateCharItems
         UpdateCharItems();
         _screenshotKey.Enabled = Settings.ScreenshotEnabled;
     }
@@ -441,6 +447,9 @@ public sealed class AppController : IDisposable
         foreach (var entry in Settings.Chars)
             if (entry.Id != exceptChar && Hotkey.TryParse(entry.Hotkey, out var hk) && hk == hotkey)
                 return Loc.F("C.Title.Char", CharTyper.Visible(entry.Text));
+        foreach (var entry in Settings.Emojis)
+            if (entry.Id != exceptChar && Hotkey.TryParse(entry.Hotkey, out var hk) && hk == hotkey)
+                return Loc.F("C.Title.Emoji", entry.Text);
         return null;
     }
 
@@ -522,15 +531,21 @@ public sealed class AppController : IDisposable
         }
     }
 
-    // ===== Characters: any number of text + hotkey rows, typed from the keyboard hook =====
+    // ===== Characters and emoji: any number of text + hotkey rows, typed from the keyboard hook =====
+    // Two lists with their own card and switch; one typer, and row ids are unique across both.
 
     public IReadOnlyList<CharEntry> Chars => Settings.Chars;
+    public IReadOnlyList<CharEntry> Emojis => Settings.Emojis;
+
+    public IReadOnlyList<CharEntry> CharList(CharKind kind) => kind == CharKind.Emoji ? Settings.Emojis : Settings.Chars;
+
+    private CharEntry? FindChar(string id) => Settings.Chars.Find(e => e.Id == id) ?? Settings.Emojis.Find(e => e.Id == id);
 
     /// <summary>New row without a hotkey yet (the settings card asks for one right away).</summary>
-    public CharEntry AddChar(string text)
+    public CharEntry AddChar(string text, CharKind kind = CharKind.Char)
     {
         var entry = new CharEntry { Text = text };
-        Settings.Chars.Add(entry);
+        (kind == CharKind.Emoji ? Settings.Emojis : Settings.Chars).Add(entry);
         SettingsStore.Save(Settings);
         Changed?.Invoke();
         return entry;
@@ -539,18 +554,19 @@ public sealed class AppController : IDisposable
     public void RemoveChar(string id)
     {
         Settings.Chars.RemoveAll(e => e.Id == id);
+        Settings.Emojis.RemoveAll(e => e.Id == id);
         UpdateCharItems();
         SettingsStore.Save(Settings);
         Changed?.Invoke();
     }
 
     public Hotkey? GetCharHotkey(string id) =>
-        Settings.Chars.Find(e => e.Id == id) is { } e && Hotkey.TryParse(e.Hotkey, out var hk) ? hk : null;
+        FindChar(id) is { } e && Hotkey.TryParse(e.Hotkey, out var hk) ? hk : null;
 
     /// <summary>Same conflict rules as the other hotkeys. Returns an error to show, or null.</summary>
     public string? TrySetCharHotkey(string id, Hotkey hotkey)
     {
-        var entry = Settings.Chars.Find(e => e.Id == id);
+        var entry = FindChar(id);
         if (entry is null) return null;
         if (HotkeyOwner(hotkey, exceptChar: id) is { } owner)
             return Loc.F("C.InUse", owner);
@@ -561,8 +577,12 @@ public sealed class AppController : IDisposable
         return null;
     }
 
+    /// <summary>What the typer currently reacts to (rows of switched-off cards are left out).</summary>
+    internal IReadOnlyList<(Hotkey Combo, string Text)> TypedItems => _chars.Items;
+
     private void UpdateCharItems() =>
-        _chars.Items = Settings.Chars
+        _chars.Items = (Settings.CharsEnabled ? Settings.Chars : new List<CharEntry>())
+            .Concat(Settings.EmojisEnabled ? Settings.Emojis : new List<CharEntry>())
             .Select(e => (Ok: Hotkey.TryParse(e.Hotkey, out var hk), Combo: hk, e.Text))
             .Where(x => x.Ok && x.Text.Length > 0)
             .Select(x => (x.Combo, x.Text))

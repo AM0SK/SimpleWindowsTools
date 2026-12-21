@@ -8,6 +8,9 @@ using SimpleWindowsTools.Core;
 
 namespace SimpleWindowsTools.Modules;
 
+/// <summary>Which card a text row belongs to: "Characters" or "Emoji". Both are typed by one <see cref="CharTyper"/>.</summary>
+public enum CharKind { Char, Emoji }
+
 /// <summary>
 /// "Characters": any number of rows «character + key combination»; the combination types the character
 /// in any layout. Grew out of the em dash ("!-::Send('—')" in Swither-Lng.ahk), which is now just its
@@ -109,8 +112,23 @@ public sealed class CharTyper
         ("½", "Ch.Half"), ("²", "Ch.Squared"), ("³", "Ch.Cubed"),
     };
 
-    /// <summary>Name key of a popular character, or null for the user's own text.</summary>
-    public static string? NameKey(string text) => Popular.FirstOrDefault(p => p.Text == text).NameKey;
+    /// <summary>Popular emoji for the "Emoji" card: text + name key in Loc (Em.*). Order = order of the chips.</summary>
+    public static readonly (string Text, string NameKey)[] PopularEmoji =
+    {
+        ("👍", "Em.ThumbsUp"), ("👎", "Em.ThumbsDown"), ("❤️", "Em.Heart"), ("🔥", "Em.Fire"), ("😂", "Em.Joy"),
+        ("🙂", "Em.Smile"), ("😊", "Em.Blush"), ("😉", "Em.Wink"), ("😅", "Em.Sweat"), ("😁", "Em.Grin"),
+        ("😍", "Em.HeartEyes"), ("😎", "Em.Cool"), ("🤔", "Em.Thinking"), ("😢", "Em.Cry"), ("😱", "Em.Scream"),
+        ("🙈", "Em.SeeNoEvil"), ("🤷", "Em.Shrug"), ("🙏", "Em.Pray"), ("👏", "Em.Clap"), ("👋", "Em.Wave"),
+        ("🤝", "Em.Handshake"), ("💪", "Em.Muscle"), ("👀", "Em.Eyes"), ("🎉", "Em.Party"), ("✅", "Em.Check"),
+        ("❌", "Em.Cross"), ("⚠️", "Em.Warning"), ("💯", "Em.Hundred"), ("🚀", "Em.Rocket"), ("💡", "Em.Bulb"),
+        ("⭐", "Em.Star"), ("📌", "Em.Pin"), ("☕", "Em.Coffee"), ("😴", "Em.Sleep"),
+    };
+
+    public static (string Text, string NameKey)[] PopularOf(CharKind kind) => kind == CharKind.Emoji ? PopularEmoji : Popular;
+
+    /// <summary>Name key of a popular character or emoji, or null for the user's own text.</summary>
+    public static string? NameKey(string text) =>
+        Popular.FirstOrDefault(p => p.Text == text).NameKey ?? PopularEmoji.FirstOrDefault(p => p.Text == text).NameKey;
 
     private static readonly Regex CodeRx = new(@"^(?:(?<p>U\+|\\u|0x|&#x)(?<h>[0-9A-F]{1,6});?|(?<h>[0-9A-F]{4,6}))$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);

@@ -14,7 +14,7 @@
     <AssemblyName>SimpleWindowsTools</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>0.9.6</Version>
+    <Version>0.10.0</Version>
     <Product>Simple Windows Tools</Product>
     <!-- File description = the name Task Manager shows in Startup apps -->
     <AssemblyTitle>Simple Windows Tools</AssemblyTitle>
@@ -36,6 +36,10 @@
 
   <ItemGroup>
     <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Vortice.Direct2D1" Version="3.9.0" />
   </ItemGroup>
 
 </Project>

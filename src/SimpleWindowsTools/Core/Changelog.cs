@@ -13,6 +13,11 @@ public static class Changelog
 
     public static readonly Release[] Releases =
     {
+        new("0.10.0", new DateOnly(2026, 12, 21), new[]
+        {
+            new[] { "Нова картка «Емодзі»: будь-яке емодзі на своє сполучення клавіш, у будь-якій розкладці. Популярні (👍, ❤️, 🔥, 😂…) додаються одним кліком, інші можна вставити або ввести кодом U+XXXX",
+                    "New “Emoji” card: any emoji on your own shortcut, in any layout. Popular ones (👍, ❤️, 🔥, 😂…) are one click away, others can be pasted or typed as a U+XXXX code" },
+        }),
         new("0.9.6", new DateOnly(2026, 12, 3), new[]
         {
             new[] { "Сполучення клавіш у налаштуваннях тепер завжди праворуч: у функцій — під перемикачем, у програм і символів — біля правого краю",

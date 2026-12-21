@@ -15,6 +15,7 @@ public sealed class TrayIcon : IDisposable
     private readonly ToolStripMenuItem _winItem;
     private readonly ToolStripMenuItem _taskbarItem;
     private readonly ToolStripMenuItem _dashItem;
+    private readonly ToolStripMenuItem _emojiItem;
     private readonly ToolStripMenuItem _exitItem;
     private readonly ToolStripMenuItem _shotItem;
     private readonly ToolStripMenuItem _settingsItem;
@@ -33,6 +34,7 @@ public sealed class TrayIcon : IDisposable
         _skipItem = new ToolStripMenuItem("", null, (_, _) => _app.SetSkipLanguages(!_app.Settings.SkipLanguagesEnabled, notify: true));
         _winItem = new ToolStripMenuItem("", null, (_, _) => _app.SetWinBlock(!_app.Settings.WinBlockEnabled));
         _dashItem = new ToolStripMenuItem("", null, (_, _) => _app.SetChars(!_app.Settings.CharsEnabled));
+        _emojiItem = new ToolStripMenuItem("", null, (_, _) => _app.SetEmojis(!_app.Settings.EmojisEnabled));
         _taskbarItem = new ToolStripMenuItem("", null, (_, _) => _app.SetTaskbarAutoHide(!Modules.TaskbarAutoHide.IsOn));
 
         _exitItem = new ToolStripMenuItem("", null, (_, _) => _app.RequestExit());
@@ -71,6 +73,7 @@ public sealed class TrayIcon : IDisposable
             _winItem,
             _taskbarItem,
             _dashItem,
+            _emojiItem,
             new ToolStripSeparator(),
             _exitItem,
         });
@@ -118,6 +121,8 @@ public sealed class TrayIcon : IDisposable
         _taskbarItem.ShortcutKeyDisplayString = _app.GetHotkey(HotkeyId.Taskbar).Display;
         _taskbarItem.ShowShortcutKeys = true;
         _dashItem.Text = Core.Loc.T("S.Chars.Title");
+        _emojiItem.Text = Core.Loc.T("S.Emoji.Title");
+        _emojiItem.Checked = _app.Settings.EmojisEnabled;
         _exitItem.Text = Core.Loc.T("T.Exit");
         var update = _app.AvailableUpdate;
         _updateItem.Visible = _updateSeparator.Visible = update is not null;

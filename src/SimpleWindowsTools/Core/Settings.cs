@@ -26,6 +26,10 @@ public sealed class AppSettings
     public bool CharsEnabled { get; set; } = true;
     public List<CharEntry> Chars { get; set; } = new();
 
+    /// <summary>"Emoji": same as characters (rows of emoji + hotkey, typed by the same hook), its own card and switch.</summary>
+    public bool EmojisEnabled { get; set; } = true;
+    public List<CharEntry> Emojis { get; set; } = new();
+
     // Before v5 the em dash was a feature of its own. Read once by Migrate(), then dropped from the file.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public bool? EmDashEnabled { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? EmDashHotkey { get; set; }

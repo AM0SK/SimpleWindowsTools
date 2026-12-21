@@ -2,7 +2,7 @@
 
 A small tray app for Windows 10 and 11 with a handful of everyday helpers: an on-screen keyboard layout
 indicator, skipping layouts you rarely use, a Win key blocker, taskbar auto-hide on a hotkey, your own
-shortcuts for launching apps and for typing any character (the em dash, quotes, arrows…), and a quick
+shortcuts for launching apps and for typing any character (the em dash, quotes, arrows…) or emoji, and a quick
 screenshot editor. Dark interface in English and Ukrainian; updates itself from this repository.
 
 **[⬇ Download the latest version](https://github.com/AM0SK/SimpleWindowsTools/releases/latest)** — `SimpleWindowsTools-Setup.exe`
@@ -32,6 +32,7 @@ so you never type a sentence in the wrong one. Any installed language works; rar
 | **Taskbar auto-hide** | Turns Windows' “Automatically hide the taskbar” on and off. Works on Windows 10 and 11, for the taskbars on all monitors. | `Ctrl+Alt+F8` |
 | **Launch apps** | Your own shortcut for any program, shortcut, file or folder (e.g. Calculator on `Ctrl+Alt+C`). Add as many as you like; **Built-in apps** adds Calculator, Notepad, File Explorer, Task Manager and others in one click. They open with normal user rights, like a double-click. | your choice |
 | **Characters** | Your own shortcut for any character, typed in any layout. The em dash “—” is there by default; **Popular characters** adds dashes, quotes, arrows, math signs, currencies and others in one click, anything else can be pasted or typed as a `U+XXXX` code. | `Alt` + `-` for “—”, the rest your choice |
+| **Emoji** | Your own shortcut for any emoji, typed in any layout and any app. **Popular emoji** adds 👍 ❤️ 🔥 😂 🙏 ✅ and others in one click; anything else can be pasted or typed as a `U+XXXX` code. | your choice |
 | **Screenshot** | Select an area of the screen, mark it up, then copy or save. | `PrintScreen` |
 
 Every hotkey can be changed: click it in the settings window and press a new combination (↺ resets it).
@@ -50,6 +51,9 @@ It works in any keyboard layout and in any app, including ones running as admini
   `0x2014` or `&#x2014;` all give “—”. The box on the left previews the result.
 - The em dash on `Alt` + `-` is the first row by default; you can change its shortcut or remove it.
   The switch on the card turns all rows off at once (also in the tray menu).
+
+The **Emoji** card works the same way, with its own list and switch: paste an emoji or type its code
+(`U+1F44D` gives 👍), or pick one of the popular ones.
 
 ### Screenshot editor keys
 

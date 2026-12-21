@@ -113,6 +113,7 @@ internal static class DebugRender
         // Two sample launchers (temp settings, nothing of the user's)
         foreach (var (exe, key) in new[] { ("calc.exe", "Ctrl+Alt+C"), ("notepad.exe", "Ctrl+Alt+N") })
             app.Settings.Launchers.Add(new Core.LaunchEntry { Path = Path.Combine(System.Environment.SystemDirectory, exe), Hotkey = key });
+        app.Settings.Emojis.Add(new Core.CharEntry { Text = "👍", Hotkey = "Ctrl+Alt+Oem2" }); // a sample emoji row
         app.ForgetHotkeyConflicts();
 
         var bg = (Brush)Application.Current.Resources["Surface0"];

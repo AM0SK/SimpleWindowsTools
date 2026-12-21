@@ -169,6 +169,8 @@ internal static class SelfTest
         Check("v4 with default em dash → row on Alt+-, on", v4Default.Chars.Count == 1 && v4Default.Chars[0].Hotkey == "Alt+OemMinus" && v4Default.CharsEnabled);
         File.WriteAllText(file, """{ "Version": 5, "Chars": [] }""");
         Check("v5 with all rows removed stays empty", SettingsStore.Load().Chars.Count == 0);
+        var noEmoji = SettingsStore.Load();
+        Check("old file → no emoji rows, emoji card on", noEmoji.Emojis.Count == 0 && noEmoji.EmojisEnabled);
         File.WriteAllText(file, """{ "Version": 4, "Theme": "light", "Language": "en" }""");
         Check("old file with a theme still loads (theme ignored)", SettingsStore.Load().Language == "en");
         File.Delete(file);
@@ -261,6 +263,11 @@ internal static class SelfTest
         Check("popular: no duplicates", CharTyper.Popular.Select(p => p.Text).Distinct().Count() == CharTyper.Popular.Length);
         Check("em dash has a name", CharTyper.NameKey("—") == "Ch.EmDash");
         Check("own text has no name", CharTyper.NameKey("xyz") is null);
+        Check("popular emoji: every name has a string", CharTyper.PopularEmoji.All(p => Strings.Table.ContainsKey(p.NameKey)));
+        Check("popular emoji: no duplicates", CharTyper.PopularEmoji.Select(p => p.Text).Distinct().Count() == CharTyper.PopularEmoji.Length);
+        Check("popular emoji: all valid input", CharTyper.PopularEmoji.All(p => CharTyper.ParseInput(p.Text) == p.Text));
+        Check("thumbs up has a name", CharTyper.NameKey("👍") == "Em.ThumbsUp");
+        Check("1F44D → 👍", CharTyper.ParseInput("1F44D") == "👍");
     }
 
     private static void WinBlockerTests()
@@ -519,6 +526,30 @@ internal static class SelfTest
         Hotkey.TryParse("Ctrl+Shift+Oem3", out var free);
         Check("removed character frees its hotkey", app.TrySetCharHotkey(dash.Id, free) is null);
         Check("em dash back to Alt+-", app.TrySetCharHotkey(dash.Id, dashKey) is null);
+
+        Section("Controller: emoji");
+        Check("fresh app has no emoji, card on", app.Emojis.Count == 0 && app.Settings.EmojisEnabled);
+        var thumbs = app.AddChar("👍", CharKind.Emoji);
+        Check("emoji goes to its own list", app.Emojis.Count == 1 && app.Chars.Count == 1);
+        var clash = app.TrySetCharHotkey(thumbs.Id, dashKey);
+        Check("emoji can't take a character's hotkey", clash is not null && clash.Contains("—"), clash);
+        Hotkey.TryParse("Ctrl+Alt+Oem2", out var thumbsKey);
+        Check("emoji hotkey accepted", app.TrySetCharHotkey(thumbs.Id, thumbsKey) is null && app.GetCharHotkey(thumbs.Id) == thumbsKey);
+        var back = app.TrySetCharHotkey(dash.Id, thumbsKey);
+        Check("character can't take an emoji's hotkey", back is not null && back.Contains("👍"), back);
+        var feat = app.TrySetHotkey(HotkeyId.ToggleSkip, thumbsKey);
+        Check("feature can't take an emoji's hotkey", feat is not null && feat.Contains("👍"), feat);
+        var savedE = SettingsStore.Load();
+        Check("emoji saved to settings", savedE.Emojis.Count == 1 && savedE.Emojis[0].Text == "👍" && savedE.Emojis[0].Hotkey == thumbsKey.ToString());
+        Check("typer has both rows", app.TypedItems.Count == 2);
+        app.SetEmojis(false);
+        Check("emoji card off → only the character typed", app.TypedItems.Count == 1 && app.TypedItems[0].Text == "—");
+        app.SetChars(false); app.SetEmojis(true);
+        Check("characters off, emoji on → only the emoji typed", app.TypedItems.Count == 1 && app.TypedItems[0].Text == "👍");
+        app.SetChars(true);
+        Check("emoji switch saved", SettingsStore.Load().EmojisEnabled);
+        app.RemoveChar(thumbs.Id);
+        Check("removed emoji gone", app.Emojis.Count == 0 && SettingsStore.Load().Emojis.Count == 0 && app.TypedItems.Count == 1);
     }
 
     private static void InstallerTests()

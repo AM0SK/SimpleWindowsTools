@@ -34,6 +34,7 @@ public partial class SettingsWindow : Window
         TaskbarHotkey.Init(_app, HotkeyId.Taskbar);
         BuildLaunchRows();
         BuildCharRows();
+        BuildEmojiRows();
         ShotHotkey.Init(_app, HotkeyId.Screenshot);
 
         BuildUiLanguageChips();
@@ -69,6 +70,8 @@ public partial class SettingsWindow : Window
         TaskbarSwitch.IsChecked = Modules.TaskbarAutoHide.IsOn; // read from Windows: may be changed in its settings
         CharsSwitch.IsChecked = s.CharsEnabled;
         CharRows.Opacity = s.CharsEnabled ? 1 : 0.45;
+        EmojiSwitch.IsChecked = s.EmojisEnabled;
+        EmojiRows.Opacity = s.EmojisEnabled ? 1 : 0.45;
         DurationSlider.Value = s.OverlayDurationMs;
         FontSlider.Value = s.OverlayFontSize;
         DurationText.Text = Loc.F("S.Overlay.Seconds", s.OverlayDurationMs / 1000.0);
@@ -81,7 +84,7 @@ public partial class SettingsWindow : Window
         WinHotkey.Refresh();
         TaskbarHotkey.Refresh();
         foreach (var editor in _launchEditors) editor.Refresh();
-        foreach (var editor in _charEditors) editor.Refresh();
+        foreach (var editor in CharCard.Editors.Concat(EmojiCard.Editors)) editor.Refresh();
         ShotHotkey.Refresh();
         ShotSwitch.IsChecked = s.ScreenshotEnabled;
         foreach (var chip in UiLanguages.Children.OfType<ToggleButton>())
@@ -506,16 +509,33 @@ public partial class SettingsWindow : Window
         BuildLaunchRows(recordId: entry.Id); // ask for its hotkey right away
     }
 
-    // ===== Characters =====
+    // ===== Characters and emoji: two cards with the same parts, one code path =====
 
-    private readonly List<HotkeyEditor> _charEditors = new();
-
-    /// <summary>One row per character: glyph box, name + code, hotkey chip, remove button.</summary>
-    private void BuildCharRows(string? recordId = null)
+    /// <summary>The controls of one "text + hotkey rows" card.</summary>
+    private sealed record TextCard(CharKind Kind, StackPanel Rows, StackPanel Input, TextBox Box, TextBlock Preview,
+        Button AddButton, TextBlock Hint, WrapPanel Popular, TextBlock Chevron, string HintKey, string OwnKey)
     {
-        CharRows.Children.Clear();
-        _charEditors.Clear();
-        foreach (var entry in _app.Chars.ToList())
+        public List<HotkeyEditor> Editors { get; } = new();
+    }
+
+    private TextCard? _charCard, _emojiCard;
+    private TextCard CharCard => _charCard ??= new(CharKind.Char, CharRows, CharInput, CharBox, CharPreview, CharAddButton, CharHint,
+        PopularChars, PopularCharsChevron, "S.Chars.Hint", "S.Chars.Own");
+    private TextCard EmojiCard => _emojiCard ??= new(CharKind.Emoji, EmojiRows, EmojiInput, EmojiBox, EmojiPreview, EmojiAddButton, EmojiHint,
+        PopularEmoji, PopularEmojiChevron, "S.Emoji.Hint", "S.Emoji.Own");
+
+    private static readonly FontFamily EmojiFont = new("Segoe UI Emoji");
+
+    private void BuildCharRows(string? recordId = null) => BuildTextRows(CharCard, recordId);
+    private void BuildEmojiRows(string? recordId = null) => BuildTextRows(EmojiCard, recordId);
+
+    /// <summary>One row per entry: glyph, name + code, remove button, hotkey chip.</summary>
+    private void BuildTextRows(TextCard card, string? recordId = null)
+    {
+        card.Rows.Children.Clear();
+        card.Editors.Clear();
+        var list = _app.CharList(card.Kind);
+        foreach (var entry in list.ToList())
         {
             var row = new Grid { Margin = new Thickness(0, 12, 0, 0) };
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -523,13 +543,13 @@ public partial class SettingsWindow : Window
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-            var glyph = GlyphBox(entry.Text, 30, entry.Text.Length > 2 ? 13 : 20);
+            bool emoji = card.Kind == CharKind.Emoji;
+            var glyph = GlyphBox(entry.Text, 30, !emoji && entry.Text.Length > 2 ? 13 : 20, emoji);
             glyph.VerticalAlignment = VerticalAlignment.Top;
             glyph.Margin = new Thickness(0, 0, 12, 0);
 
             var name = new TextBlock { Style = (Style)FindResource("Text"), FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
-            if (CharTyper.NameKey(entry.Text) is { } key) name.SetResourceReference(TextBlock.TextProperty, key);
-            else name.SetResourceReference(TextBlock.TextProperty, "S.Chars.Own");
+            name.SetResourceReference(TextBlock.TextProperty, CharTyper.NameKey(entry.Text) ?? card.OwnKey);
             var code = new TextBlock
             {
                 Text = CharTyper.Codes(entry.Text),
@@ -544,7 +564,7 @@ public partial class SettingsWindow : Window
             var editor = new HotkeyEditor { VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Right };
             editor.InitChar(_app, entry.Id);
             Grid.SetColumn(editor, 3);
-            _charEditors.Add(editor);
+            card.Editors.Add(editor);
 
             var id = entry.Id;
             var remove = new Button
@@ -558,23 +578,23 @@ public partial class SettingsWindow : Window
                 ToolTip = Loc.T("S.Launch.Remove"),
                 VerticalAlignment = VerticalAlignment.Top,
             };
-            remove.Click += (_, _) => { _app.RemoveChar(id); BuildCharRows(); };
+            remove.Click += (_, _) => { _app.RemoveChar(id); BuildTextRows(card); };
             Grid.SetColumn(remove, 2);
 
             row.Children.Add(glyph);
             row.Children.Add(text);
             row.Children.Add(editor);
             row.Children.Add(remove);
-            CharRows.Children.Add(row);
+            card.Rows.Children.Add(row);
 
             if (id == recordId) Dispatcher.BeginInvoke(editor.StartRecording, System.Windows.Threading.DispatcherPriority.Input);
         }
-        CharRows.Visibility = _app.Chars.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
-        if (PopularChars.Visibility == Visibility.Visible) BuildPopularChars();
+        card.Rows.Visibility = list.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        if (card.Popular.Visibility == Visibility.Visible) BuildPopular(card);
     }
 
     /// <summary>The character as an icon: no fill or outline, so it doesn't read as a button (invisible spaces get a stand-in).</summary>
-    private Border GlyphBox(string text, double size, double fontSize)
+    private Border GlyphBox(string text, double size, double fontSize, bool emoji = false)
     {
         var glyph = new TextBlock
         {
@@ -584,85 +604,108 @@ public partial class SettingsWindow : Window
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
         };
+        if (emoji) glyph.FontFamily = EmojiFont;
         glyph.SetResourceReference(TextBlock.ForegroundProperty, "Ink");
         var box = new Border
         {
             MinWidth = size,
             Height = size,
             MaxWidth = 90,
-            Child = glyph,
+            Child = emoji ? EmojiVisual(text, fontSize * 1.25) ?? (UIElement)glyph : glyph,
             ToolTip = CharTyper.Visible(text),
             Background = Brushes.Transparent,
         };
         return box;
     }
 
-    /// <summary>Shows / hides the field for an own character (pasted, or typed as a code).</summary>
-    private void AddChar_Click(object sender, RoutedEventArgs e)
+    /// <summary>Color emoji as an image (WPF itself draws color fonts in one color); null → use text.</summary>
+    private System.Windows.Controls.Image? EmojiVisual(string text, double size)
     {
-        bool show = CharInput.Visibility != Visibility.Visible;
-        CharInput.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        if (!show) return;
-        HidePopularChars();
-        CharBox.Text = "";
-        UpdateCharPreview();
-        Dispatcher.BeginInvoke(() => CharBox.Focus(), System.Windows.Threading.DispatcherPriority.Input);
-    }
-
-    private void CharBox_TextChanged(object sender, TextChangedEventArgs e) => UpdateCharPreview();
-
-    private void UpdateCharPreview()
-    {
-        var parsed = CharTyper.ParseInput(CharBox.Text);
-        CharPreview.Text = parsed is null ? "" : CharTyper.Visible(parsed);
-        CharPreview.FontSize = parsed is { Length: > 2 } ? 11 : 18;
-        CharAddButton.IsEnabled = parsed is not null;
-        bool bad = parsed is null && CharBox.Text.Trim().Length > 0;
-        CharHint.SetResourceReference(TextBlock.TextProperty, bad ? "S.Chars.Bad" : "S.Chars.Hint");
-        CharHint.SetResourceReference(TextBlock.ForegroundProperty, bad ? "Warning" : "InkMuted");
-    }
-
-    private void CharBox_PreviewKeyDown(object sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Enter) { e.Handled = true; CharConfirm_Click(sender, e); }
-        else if (e.Key == Key.Escape) { e.Handled = true; CharInput.Visibility = Visibility.Collapsed; }
-    }
-
-    private void CharConfirm_Click(object sender, RoutedEventArgs e)
-    {
-        if (CharTyper.ParseInput(CharBox.Text) is not { } text) return;
-        CharInput.Visibility = Visibility.Collapsed;
-        AddCharRow(text);
-    }
-
-    private void AddCharRow(string text)
-    {
-        var entry = _app.AddChar(text);
-        BuildCharRows(recordId: entry.Id); // ask for its hotkey right away
-    }
-
-    private void PopularChars_Click(object sender, RoutedEventArgs e)
-    {
-        if (PopularChars.Visibility == Visibility.Visible) { HidePopularChars(); return; }
-        CharInput.Visibility = Visibility.Collapsed;
-        PopularChars.Visibility = Visibility.Visible;
-        PopularCharsChevron.Text = "\uE70E"; // chevron up
-        BuildPopularChars();
-    }
-
-    private void HidePopularChars()
-    {
-        PopularChars.Visibility = Visibility.Collapsed;
-        PopularCharsChevron.Text = "\uE70D"; // chevron down
-    }
-
-    /// <summary>One chip per popular character; those already in the list are dimmed.</summary>
-    private void BuildPopularChars()
-    {
-        PopularChars.Children.Clear();
-        foreach (var (text, nameKey) in CharTyper.Popular)
+        double ppd = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+        if (EmojiImage.Render(text, size, ppd) is not { } source) return null;
+        var image = new System.Windows.Controls.Image
         {
-            bool added = _app.Chars.Any(c => c.Text == text);
+            Source = source,
+            Width = size,
+            Height = size,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
+        return image;
+    }
+
+    /// <summary>Shows / hides the field for an own character or emoji (pasted, or typed as a code).</summary>
+    private void ToggleInput(TextCard card)
+    {
+        bool show = card.Input.Visibility != Visibility.Visible;
+        card.Input.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        if (!show) return;
+        HidePopular(card);
+        card.Box.Text = "";
+        UpdatePreview(card);
+        Dispatcher.BeginInvoke(() => card.Box.Focus(), System.Windows.Threading.DispatcherPriority.Input);
+    }
+
+    private void UpdatePreview(TextCard card)
+    {
+        var parsed = CharTyper.ParseInput(card.Box.Text);
+        card.Preview.Text = parsed is null ? "" : CharTyper.Visible(parsed);
+        if (card.Kind == CharKind.Emoji)
+        {
+            card.Preview.FontFamily = EmojiFont;
+            var image = parsed is null ? null : EmojiVisual(parsed, 22);
+            EmojiPreviewBox.Child = image ?? (UIElement)card.Preview;
+        }
+        card.Preview.FontSize = card.Kind == CharKind.Char && parsed is { Length: > 2 } ? 11 : 18;
+        card.AddButton.IsEnabled = parsed is not null;
+        bool bad = parsed is null && card.Box.Text.Trim().Length > 0;
+        card.Hint.SetResourceReference(TextBlock.TextProperty, bad ? "S.Chars.Bad" : card.HintKey);
+        card.Hint.SetResourceReference(TextBlock.ForegroundProperty, bad ? "Warning" : "InkMuted");
+    }
+
+    private void InputKeyDown(TextCard card, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter) { e.Handled = true; Confirm(card); }
+        else if (e.Key == Key.Escape) { e.Handled = true; card.Input.Visibility = Visibility.Collapsed; }
+    }
+
+    private void Confirm(TextCard card)
+    {
+        if (CharTyper.ParseInput(card.Box.Text) is not { } text) return;
+        card.Input.Visibility = Visibility.Collapsed;
+        AddTextRow(card, text);
+    }
+
+    private void AddTextRow(TextCard card, string text)
+    {
+        var entry = _app.AddChar(text, card.Kind);
+        BuildTextRows(card, recordId: entry.Id); // ask for its hotkey right away
+    }
+
+    private void TogglePopular(TextCard card)
+    {
+        if (card.Popular.Visibility == Visibility.Visible) { HidePopular(card); return; }
+        card.Input.Visibility = Visibility.Collapsed;
+        card.Popular.Visibility = Visibility.Visible;
+        card.Chevron.Text = "\uE70E"; // chevron up
+        BuildPopular(card);
+    }
+
+    private static void HidePopular(TextCard card)
+    {
+        card.Popular.Visibility = Visibility.Collapsed;
+        card.Chevron.Text = "\uE70D"; // chevron down
+    }
+
+    /// <summary>One chip per popular character / emoji; those already in the list are dimmed.</summary>
+    private void BuildPopular(TextCard card)
+    {
+        card.Popular.Children.Clear();
+        var list = _app.CharList(card.Kind);
+        foreach (var (text, nameKey) in CharTyper.PopularOf(card.Kind))
+        {
+            bool added = list.Any(c => c.Text == text);
             var chip = new Button
             {
                 Style = (Style)FindResource("SecondaryButton"),
@@ -675,19 +718,32 @@ public partial class SettingsWindow : Window
                 ToolTip = Loc.T(nameKey) + "  ·  " + CharTyper.Codes(text),
                 IsEnabled = !added,
             };
+            if (card.Kind == CharKind.Emoji) chip.Content = EmojiVisual(text, 20) ?? (object)text;
             ToolTipService.SetShowOnDisabled(chip, true);
             var target = text;
             chip.Click += (_, _) =>
             {
-                HidePopularChars();
-                AddCharRow(target);
+                HidePopular(card);
+                AddTextRow(card, target);
             };
-            PopularChars.Children.Add(chip);
+            card.Popular.Children.Add(chip);
         }
     }
 
+    private void AddChar_Click(object sender, RoutedEventArgs e) => ToggleInput(CharCard);
+    private void CharBox_TextChanged(object sender, TextChangedEventArgs e) => UpdatePreview(CharCard);
+    private void CharBox_PreviewKeyDown(object sender, KeyEventArgs e) => InputKeyDown(CharCard, e);
+    private void CharConfirm_Click(object sender, RoutedEventArgs e) => Confirm(CharCard);
+    private void PopularChars_Click(object sender, RoutedEventArgs e) => TogglePopular(CharCard);
+
+    private void AddEmoji_Click(object sender, RoutedEventArgs e) => ToggleInput(EmojiCard);
+    private void EmojiBox_TextChanged(object sender, TextChangedEventArgs e) => UpdatePreview(EmojiCard);
+    private void EmojiBox_PreviewKeyDown(object sender, KeyEventArgs e) => InputKeyDown(EmojiCard, e);
+    private void EmojiConfirm_Click(object sender, RoutedEventArgs e) => Confirm(EmojiCard);
+    private void PopularEmoji_Click(object sender, RoutedEventArgs e) => TogglePopular(EmojiCard);
+
 #if DEBUG
-    internal void DebugShowPopularChars() => PopularChars_Click(this, new RoutedEventArgs());
+    internal void DebugShowPopularChars() { TogglePopular(CharCard); TogglePopular(EmojiCard); }
 #endif
 
     /// <summary>One chip per installed input language, in the system order.</summary>
@@ -718,6 +774,7 @@ public partial class SettingsWindow : Window
     private void WinSwitch_Click(object sender, RoutedEventArgs e) => _app.SetWinBlock(WinSwitch.IsChecked == true);
     private void TaskbarSwitch_Click(object sender, RoutedEventArgs e) => _app.SetTaskbarAutoHide(TaskbarSwitch.IsChecked == true);
     private void CharsSwitch_Click(object sender, RoutedEventArgs e) => _app.SetChars(CharsSwitch.IsChecked == true);
+    private void EmojiSwitch_Click(object sender, RoutedEventArgs e) => _app.SetEmojis(EmojiSwitch.IsChecked == true);
 
     private void Look_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
