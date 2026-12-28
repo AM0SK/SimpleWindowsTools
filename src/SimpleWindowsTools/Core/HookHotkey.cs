@@ -24,6 +24,7 @@ public sealed class HookHotkey
         _dispatcher = dispatcher;
         _action = action;
         hook.Add(Handle);
+        hook.KeysForgotten += () => _swallowedDown = false;
     }
 
     private bool Handle(KeyEvent e)

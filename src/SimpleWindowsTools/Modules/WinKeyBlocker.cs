@@ -21,6 +21,7 @@ public sealed class WinKeyBlocker
         _hook = hook;
         _dispatcher = dispatcher;
         hook.Add(Handle);
+        hook.KeysForgotten += _swallowed.Clear;
     }
 
     private bool Handle(KeyEvent e)

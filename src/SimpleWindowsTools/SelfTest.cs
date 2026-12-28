@@ -38,6 +38,7 @@ internal static class SelfTest
         Safe(CharTests);
         Safe(WinBlockerTests);
         Safe(HookHotkeyTests);
+        Safe(MissedKeyUpTests);
         Safe(SuspendTests);
         Safe(LayoutTests);
         Safe(AutostartTests);
@@ -324,6 +325,50 @@ internal static class SelfTest
         Check("disabled → passes (Windows gets it back)", !Down(hook, 0x2C) && !Up(hook, 0x2C));
         Pump();
         Check("no extra fires", fired == 1, $"fired {fired}");
+    }
+
+    private static void MissedKeyUpTests()
+    {
+        Section("Missed modifier releases");
+        const int backquote = 0xC0;
+        var hook = new KeyboardHook();
+        var system = new HashSet<int>(); // what Windows would report as down
+        hook.SystemKeyDown = system.Contains;
+        var chars = new CharTyper(hook, Dispatcher.CurrentDispatcher) { Enabled = true };
+        Hotkey.TryParse("Alt+OemMinus", out var dash);
+        chars.Items = new List<(Hotkey, string)> { (dash, "—") };
+        int fired = 0;
+        Hotkey.TryParse("Ctrl+Oem3", out var combo);
+        var key = new HookHotkey(hook, Dispatcher.CurrentDispatcher, () => fired++) { Combo = combo };
+        CaptureInput();
+
+        foreach (int ctrl in new[] { VK.LControl, VK.RControl })
+        {
+            fired = 0;
+            Down(hook, ctrl); system.Add(ctrl);
+            Check("Ctrl+` swallowed", Down(hook, backquote) && Up(hook, backquote));
+            system.Remove(ctrl); // released, but the hook never saw it
+            Check("Ctrl up missed → plain ` passes", !Down(hook, backquote) && !Up(hook, backquote));
+            Pump();
+            Check("fired only with Ctrl held", fired == 1, $"fired {fired}");
+        }
+
+        Down(hook, VK.LMenu); system.Add(VK.LMenu);
+        Check("Alt+'-' swallowed", Down(hook, VK.OemMinus) && Up(hook, VK.OemMinus));
+        Pump();
+        system.Remove(VK.LMenu); // we released it logically; it is still held
+        Check("Alt still held → Alt+'-' works again", Down(hook, VK.OemMinus) && Up(hook, VK.OemMinus));
+        hook.ForgetKeys(); // desktop switch while Alt was held, its up was missed
+        Check("after a desktop switch plain '-' passes", !Down(hook, VK.OemMinus) && !Up(hook, VK.OemMinus));
+        Check("after a desktop switch Alt works normally", !Down(hook, VK.LMenu) && !Up(hook, VK.LMenu));
+        Pump();
+
+        var winHook = new KeyboardHook { SystemKeyDown = _ => false };
+        _ = new WinKeyBlocker(winHook, Dispatcher.CurrentDispatcher) { Enabled = true };
+        Down(winHook, VK.LWin);
+        Check("blocked Win (up for Windows) still counts as held", Down(winHook, 0x45) && Up(winHook, 0x45));
+        Check("its up is swallowed", Up(winHook, VK.LWin));
+        InputSender.TestSink = null;
     }
 
     private static void SuspendTests()

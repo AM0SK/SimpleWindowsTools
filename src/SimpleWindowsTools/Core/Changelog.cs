@@ -13,6 +13,11 @@ public static class Changelog
 
     public static readonly Release[] Releases =
     {
+        new("0.10.1", new DateOnly(2026, 12, 28), new[]
+        {
+            new[] { "Виправлено: сполучення на кшталт Ctrl+` іноді спрацьовували від самої клавіші ` — застосунок пропускав відпускання Ctrl, наприклад на екрані блокування чи в запиті UAC",
+                    "Fixed: shortcuts like Ctrl+` sometimes fired from the ` key alone — the app missed the release of Ctrl, for example on the lock screen or in a UAC prompt" },
+        }),
         new("0.10.0", new DateOnly(2026, 12, 21), new[]
         {
             new[] { "Нова картка «Емодзі»: будь-яке емодзі на своє сполучення клавіш, у будь-якій розкладці. Популярні (👍, ❤️, 🔥, 😂…) додаються одним кліком, інші можна вставити або ввести кодом U+XXXX",

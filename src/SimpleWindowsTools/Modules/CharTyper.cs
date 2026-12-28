@@ -41,6 +41,11 @@ public sealed class CharTyper
         _hook = hook;
         _dispatcher = dispatcher;
         hook.Add(Handle);
+        hook.KeysForgotten += () =>
+        {
+            _releasedByUs.Clear();
+            _swallowedVk = 0;
+        };
     }
 
     private bool Handle(KeyEvent e)
@@ -72,7 +77,11 @@ public sealed class CharTyper
         _swallowedVk = e.VkCode;
         var toRelease = new List<int>();
         foreach (int vk in ModifierVks)
-            if (_hook.IsDown(vk) && _releasedByUs.Add(vk)) toRelease.Add(vk);
+            if (_hook.IsDown(vk) && _releasedByUs.Add(vk))
+            {
+                _hook.MarkReleased(vk);
+                toRelease.Add(vk);
+            }
 
         _dispatcher.BeginInvoke(() =>
         {
